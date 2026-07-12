@@ -1,65 +1,100 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { SearchBar } from "./components/SearchBar";
+import { LoadingSteps } from "./components/LoadingSteps";
+import { ResearchResultCard } from "./components/ResearchResultCard";
+import { ResearchResult } from "./types";
+import { useHistory } from "./context/HistoryContext";
 
 export default function Home() {
+  const { activeItem, setActiveItem, addToHistory } = useHistory();
+  const [loading, setLoading] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [searchingName, setSearchingName] = useState("");
+
+  async function handleSearch(companyName: string) {
+    setLoading(true);
+    setError(null);
+    setSearchingName(companyName);
+    setActiveItem(null);
+    setActiveStep(0);
+
+    // Fake step progression for UX while the real request is in flight.
+    // Swap for real progress events if you move to a streaming (SSE) endpoint.
+    const stepTimer = setInterval(() => {
+      setActiveStep((s) => Math.min(s + 1, 4));
+    }, 900);
+
+    try {
+      const res = await fetch("/api/research", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ companyName }),
+      });
+
+      const json = await res.json();
+
+      console.log("API RESPONSE:", json);
+
+      if (!res.ok) {
+        throw new Error(json.error || "Request failed");
+      }
+
+      addToHistory(json.data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Something went wrong. Try again."
+      );
+    } finally {
+      clearInterval(stepTimer);
+      setLoading(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="mx-auto max-w-3xl px-4 py-12">
+      {loading ? (
+        <div className="py-12">
+          <p className="mb-6 text-center text-sm font-medium text-gray-500 dark:text-zinc-400">
+            Analyzing <span className="font-semibold text-gray-800 dark:text-zinc-200">&quot;{searchingName}&quot;</span>...
           </p>
+          <LoadingSteps activeStep={activeStep} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      ) : activeItem ? (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between border-b border-gray-100 dark:border-zinc-900 pb-4">
+            <button
+              onClick={() => setActiveItem(null)}
+              className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors"
+            >
+              <i className="ti ti-arrow-left text-sm" />
+              Back to Search
+            </button>
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-zinc-500">
+              Analysis Report
+            </span>
+          </div>
+          <ResearchResultCard result={activeItem} />
         </div>
-      </main>
-    </div>
+      ) : (
+        <div className="mb-10 text-center">
+          <p className="mb-1 text-xs tracking-wide text-gray-400">
+            AI investment research agent
+          </p>
+          <h1 className="mb-6 text-2xl font-medium text-gray-900 dark:text-white">
+            Should I invest in this company?
+          </h1>
+          <SearchBar onSearch={handleSearch} loading={loading} />
+
+          {error && (
+            <p className="mx-auto max-w-md mt-6 text-center text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
+    </main>
   );
 }
