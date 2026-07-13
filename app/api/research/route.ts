@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
           success: false,
           error: "Company name is required.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -27,20 +27,27 @@ export async function POST(req: NextRequest) {
         success: true,
         data: result,
       },
-      { status: 200 }
+      { status: 200 },
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error("Research API Error:", error);
+
+    let message = error.message || "An unexpected error occurred.";
+
+    if (
+      message.includes("403") ||
+      message.includes("You don't have access to this resource")
+    ) {
+      message =
+        "The selected company is not supported by the current Finnhub subscription. Please try another company or a supported market.";
+    }
 
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Internal Server Error",
+        error: message,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

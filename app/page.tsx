@@ -39,13 +39,15 @@ export default function Home() {
       console.log("API RESPONSE:", json);
 
       if (!res.ok) {
-        throw new Error(json.error || "Request failed");
+        throw new Error(
+          json.error || "Unable to analyze the selected company.",
+        );
       }
 
       addToHistory(json.data);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Something went wrong. Try again."
+        err instanceof Error ? err.message : "Something went wrong. Try again.",
       );
     } finally {
       clearInterval(stepTimer);
@@ -58,7 +60,11 @@ export default function Home() {
       {loading ? (
         <div className="py-12">
           <p className="mb-6 text-center text-sm font-medium text-gray-500 dark:text-zinc-400">
-            Analyzing <span className="font-semibold text-gray-800 dark:text-zinc-200">&quot;{searchingName}&quot;</span>...
+            Analyzing{" "}
+            <span className="font-semibold text-gray-800 dark:text-zinc-200">
+              &quot;{searchingName}&quot;
+            </span>
+            ...
           </p>
           <LoadingSteps activeStep={activeStep} />
         </div>
@@ -89,10 +95,23 @@ export default function Home() {
           <SearchBar onSearch={handleSearch} loading={loading} />
 
           {error && (
-            <p className="mx-auto max-w-md mt-6 text-center text-sm text-red-600 dark:text-red-400">
-              {error}
-            </p>
+            <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+              <div className="flex items-start gap-3">
+                <i className="ti ti-alert-circle text-xl"></i>
+
+                <div>
+                  <p className="font-semibold">Analysis Unavailable</p>
+
+                  <p className="mt-1 text-sm">{error}</p>
+                </div>
+              </div>
+            </div>
           )}
+          <p className="mt-3 text-xs text-gray-500">
+            Supported companies include Apple, Microsoft, NVIDIA, Tesla and
+            other companies available through the configured Finnhub market
+            subscription.
+          </p>
         </div>
       )}
     </main>

@@ -1,7 +1,6 @@
 import { getCompanyResearch } from "./research";
 import { buildInvestmentPrompt } from "./prompt";
 import { analyzeInvestment } from "./gemini";
-
 import { InvestmentAnalysis } from "@/types/analysis";
 import { ResearchResult } from "@/app/types";
 
