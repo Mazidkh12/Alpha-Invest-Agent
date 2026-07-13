@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       message.includes("You don't have access to this resource")
     ) {
       message =
-        "The selected company is not supported by the current Finnhub subscription. Please try another company or a supported market.";
+        "Market data for this company is unavailable under the current data provider subscription. This application currently supports companies available through the configured Finnhub market plan.";
     }
 
     return NextResponse.json(

@@ -95,23 +95,48 @@ export default function Home() {
           <SearchBar onSearch={handleSearch} loading={loading} />
 
           {error && (
-            <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-              <div className="flex items-start gap-3">
-                <i className="ti ti-alert-circle text-xl"></i>
+            <div className="mt-6 rounded-2xl border border-red-200 bg-gradient-to-r from-red-50 to-white shadow-sm">
+              <div className="flex items-start gap-4 p-5">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                  <i className="ti ti-alert-triangle text-2xl text-red-600" />
+                </div>
 
-                <div>
-                  <p className="font-semibold">Analysis Unavailable</p>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-red-700">
+                    Unable to Generate Investment Report
+                  </h3>
 
-                  <p className="mt-1 text-sm">{error}</p>
+                  <p className="mt-2 text-sm leading-6 text-gray-700">
+                    {error}
+                  </p>
+
+                  <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                    <div className="flex items-start gap-2">
+                      <i className="ti ti-info-circle text-amber-600 mt-0.5" />
+                      <p className="text-xs leading-5 text-amber-800">
+                        This application currently relies on the Finnhub API for
+                        financial data. Some international exchanges are
+                        unavailable under the configured subscription plan.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {["Apple", "Microsoft", "NVIDIA", "Tesla"].map(
+                      (company) => (
+                        <span
+                          key={company}
+                          className="rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700"
+                        >
+                          {company}
+                        </span>
+                      ),
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           )}
-          <p className="mt-3 text-xs text-gray-500">
-            Supported companies include Apple, Microsoft, NVIDIA, Tesla and
-            other companies available through the configured Finnhub market
-            subscription.
-          </p>
         </div>
       )}
     </main>
